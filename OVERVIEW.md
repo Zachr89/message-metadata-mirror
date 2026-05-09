@@ -1,0 +1,3 @@
+# message-metadata-mirror
+
+A self-hosted web app that captures and visualizes messaging app metadata leakage in real-time. Users run this on their local network (Raspberry Pi, old laptop, Docker), install a simple CA certificate, and immediately see what WhatsApp/Telegram/Signal are revealing about their conversations—timestamps, contact graphs, IP addresses, device fingerprints. Generates weekly "privacy reports" showing exactly what Meta/Google collected vs. what they claim is "end-to-end encrypted." Think Little Snitch meets Wireshark, but designed for non-technical privacy-conscious users reacting to the Instagram E2E encryption rollback.

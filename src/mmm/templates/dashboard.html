@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Message Metadata Mirror - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .tagline { opacity: 0.9; font-size: 1.1em; }
+        
+        .privacy-score {
+            background: #1a1f3a;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            background: conic-gradient(#4caf50 {{ privacy_score }}%, #2a2f4a {{ privacy_score }}%);
+        }
+        .score-inner {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: #1a1f3a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #1a1f3a;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        .stat-label { opacity: 0.7; }
+        
+        .app-stats {
+            background: #1a1f3a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .app-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #2a2f4a;
+        }
+        .app-row:last-child { border-bottom: none; }
+        
+        .recent-captures {
+            background: #1a1f3a;
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .capture-item {
+            padding: 15px;
+            border-bottom: 1px solid #2a2f4a;
+            display: grid;
+            grid-template-columns: 150px 120px 1fr 100px;
+            gap: 15px;
+            align-items: center;
+        }
+        .capture-item:last-child { border-bottom: none; }
+        .timestamp { opacity: 0.7; font-size: 0.9em; }
+        .app-badge {
+            background: #667eea;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            display: inline-block;
+        }
+        .exposure-high { background: #f44336; }
+        .exposure-moderate { background: #ff9800; }
+        .exposure-minimal { background: #4caf50; }
+        
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-size: 1em;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-secondary {
+            background: #2a2f4a;
+            color: #e0e0e0;
+        }
+        .btn:hover { opacity: 0.9; transform: translateY(-2px); transition: all 0.2s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔒 Message Metadata Mirror</h1>
+            <p class="tagline">See what your messaging apps are really revealing about you</p>
+        </header>
+        
+        <div class="privacy-score">
+            <div class="score-circle">
+                <div class="score-inner">{{ privacy_score }}</div>
+            </div>
+            <h2>Your Privacy Score</h2>
+            <p>Based on {{ total_captures }} captured requests in the last 7 days</p>
+        </div>
+        
+        <div class="stats-grid">
+            {% for stat in stats %}
+            <div class="stat-card">
+                <div class="stat-value">{{ stat.count }}</div>
+                <div class="stat-label">{{ stat.app }} requests</div>
+                <div style="margin-top: 10px; opacity: 0.7;">{{ stat.contacts }} unique contacts</div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="recent-captures">
+            <h2 style="margin-bottom: 20px;">Recent Captures</h2>
+            {% for capture in captures %}
+            <div class="capture-item">
+                <div class="timestamp">{{ capture.timestamp.strftime('%Y-%m-%d %H:%M') }}</div>
+                <div><span class="app-badge">{{ capture.app_name }}</span></div>
+                <div>{{ capture.destination_domain }}</div>
+                <div><span class="app-badge exposure-{{ capture.metadata_exposure_level }}">{{ capture.metadata_exposure_level }}</span></div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="actions">
+            <a href="/report/weekly" class="btn btn-primary">📊 Generate Weekly Report</a>
+            <a href="/captures" class="btn btn-secondary">🔍 View All Captures</a>
+            <a href="/setup" class="btn btn-secondary">⚙️ Setup Guide</a>
+            <form action="/create-checkout-session" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-primary">⭐ Upgrade to Premium ($9/mo)</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

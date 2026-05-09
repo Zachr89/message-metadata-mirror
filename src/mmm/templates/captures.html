@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Captures - Message Metadata Mirror</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0e27;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        .container { max-width: 1400px; margin: 0 auto; }
+        h1 { margin-bottom: 20px; }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+        }
+        table {
+            width: 100%;
+            background: #1a1f3a;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #2a2f4a;
+        }
+        th {
+            background: #2a2f4a;
+            font-weight: 600;
+        }
+        tr:last-child td { border-bottom: none; }
+        .app-badge {
+            background: #667eea;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            display: inline-block;
+        }
+        .exposure-high { background: #f44336; }
+        .exposure-moderate { background: #ff9800; }
+        .exposure-minimal { background: #4caf50; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-link">← Back to Dashboard</a>
+        <h1>All Metadata Captures</h1>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>App</th>
+                    <th>Destination</th>
+                    <th>Source IP</th>
+                    <th>Contact</th>
+                    <th>Size</th>
+                    <th>Exposure</th>
+                    <th>E2E</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for capture in captures %}
+                <tr>
+                    <td>{{ capture.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td><span class="app-badge">{{ capture.app_name }}</span></td>
+                    <td>{{ capture.destination_domain }}</td>
+                    <td>{{ capture.source_ip }}</td>
+                    <td>{{ capture.contact_identifier[:16] if capture.contact_identifier else '-' }}</td>
+                    <td>{{ capture.message_size if capture.message_size else '-' }}</td>
+                    <td><span class="app-badge exposure-{{ capture.metadata_exposure_level }}">{{ capture.metadata_exposure_level }}</span></td>
+                    <td>{{ '✓' if capture.is_e2e_encrypted else '✗' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

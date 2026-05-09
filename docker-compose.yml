@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"  # Dashboard
+      - "8080:8080"  # Proxy
+    environment:
+      - DATABASE_URL=sqlite+aiosqlite:///./data/metadata_mirror.db
+      - PROXY_PORT=8080
+      - API_PORT=8000
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET}
+    volumes:
+      - ./data:/app/data
+      - ~/.mitmproxy:/root/.mitmproxy  # Persist CA certificates
+    restart: unless-stopped
+    networks:
+      - metadata_mirror
+
+networks:
+  metadata_mirror:
+    driver: bridge
